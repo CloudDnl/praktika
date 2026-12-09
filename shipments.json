@@ -15,15 +15,5 @@
   { "id": "d09e3b78-4a16-4f52-b8c7-0e1a5d3f9c86", "type": "LPG", "client": "GOVERNMENT", "date": "2024-05-02", "volume": 4000, "distance": 70, "basePrice": 0.55 },
   { "id": "5b339212-3763-430d-b8da-0b21314e7d6b", "type": "DIESEL", "client": "PRIVATE", "date": "2024-02-15", "volume": 4750, "distance": 142.8, "basePrice": 0.9133 },
   { "id": "e8ea02fe-6f12-487f-9500-d2959f8b72a0", "type": "GASOLINE", "client": "PRIVATE", "date": "03/04/2024", "volume": 6200, "distance": 63.7, "basePrice": 0.8775 },
-  { "id": "35d5cf85-fcec-4658-87e8-53f26826359e", "type": "DIESEL", "client": "PRIVATE", "date": "2024-06-01", "volume": 2500, "distance": 40, "basePrice": 0.92 },
-  { "id": "35d5cf85-fcec-4658-87e8-53f2682f359e", "type": "DIESEL", "client": "VIP", "date": "2024-06-01", "volume": 2500, "distance": 40, "basePrice": 0.92 },
-  { "id": "36d5cf85-fcec-4658-87e8-53f26826359e", "type": "DIESEL", "client": "PRIVATE", "date": "2024-06-01", "volume": "500", "distance": 40, "basePrice": 0.92 },
-  { "id": "77d5cf85-fcec-4658-87e8-53f26826359e", "type": "DIESEL", "client": "PRIVATE", "date": "2024-06-01", "volume": 0, "distance": 40, "basePrice": 0.92 },
-  { "id": "35d5cf85-fcec-4658-87e8-53f26776359e", "type": "DIESEL", "client": "PRIVATE", "date": "2024-06-01", "volume": 2500, "distance": -5, "basePrice": 0.92 },
-  { "id": "35d5cf85-fcec-4658-87e8-53f26776359e", "type": "DIESEL", "client": "PRIVATE", "date": "2023-12-28", "volume": 6200, "distance": 145.5, "basePrice": 0.93 },
-  { "id": "67fe5380-609c-4d58-b8fc-dcd8ddcb98Ba", "type": "GASOLINE", "client": "PRIVATE", "date": "01/01/2024", "volume": 5001, "distance": 90, "basePrice": 0.95 },
-  { "id": "67fe5380-609c-4d58-b77c-dcd8ddcb98ba", "type": "  diesel ", "client": "PRIVATE", "date": "01/01/2024", "volume": 5001, "distance": 90, "basePrice": 0.95 },
-  { "id": "67fe5380-609c-4d58-b8fc-dcd8d77798ba", "type": "GASOLINE", "client": "PRIVATE", "date": "2023-02-30", "volume": 5001, "distance": 90, "basePrice": 0.95 },
-  { "id": "3e8b6f52-7777-4a9d-8e25-7b0d4c9a1f63", "type": "DIESEL", "client": "PRIVATE", "date": "29/02/2024", "volume": 1500, "distance": 50, "basePrice": 0.8 },
-  { "id": "35d5cf85-fcec-4658-87e8-53f25556359e", "type": 5, "client": "PRIVATE", "date": "2024-05-20", "volume": 3500, "distance": 210.25, "basePrice": 0.92 }
+  { "id": "35d5cf85-fcec-4658-87e8-53f26826359e", "type": "DIESEL", "client": "PRIVATE", "date": "2024-06-01", "volume": 2500, "distance": 40, "basePrice": 0.92 }
 ]

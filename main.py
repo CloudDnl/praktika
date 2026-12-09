@@ -2,13 +2,14 @@ import json
 import os
 import re
 from datetime import datetime
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 
 from config import CLIENT_TYPES, EXCISE_PER_LITRE
 from pricing import calculate_delivery
 
-NAME = "Danielius_Pavlovičius"  # TODO: your real name, in this format
+NAME = "Firstname_Lastname"  # TODO: your real name
 REQUIRED_FIELDS = ("id", "type", "client", "date", "volume", "distance", "basePrice")
+
 
 def load_shipments():
     with open("shipments.json", encoding="utf-8") as f:
@@ -25,51 +26,34 @@ def parse_date(text):
         fmt = "%d/%m/%Y"
     else:
         return None
-    
+
     try:
         return datetime.strptime(text, fmt).date()
     except ValueError:
         return None
 
 
-def main():
-    shipments = load_shipments()
-    os.makedirs("output", exist_ok=True)
-    errors = []
-    seen_ids = set()
+def ask_number(prompt):
+    while True:
+        try:
+            text = input(prompt)
+        except EOFError:
+            return None
 
-    with open("output/task1.csv", "w", encoding="utf-8", newline="") as f:
-        f.write(NAME + "\n")
-        f.write("ShipmentID,NetFuelPrice,LogisticsCost,TotalTax,GrandTotal\n")
-        for rec in shipments:
-            code = validate(rec, seen_ids)
-            if code:
-                errors.append((rec.get("id") or "", code))
-                continue
+        try:
+            value = Decimal(text.strip())
+        except InvalidOperation:
+            print("Error: not a number, try again.")
+            continue
 
-            shipment_id = rec["id"]
-            fuel_type = rec["type"].strip().upper()
-            client = rec["client"].strip().upper()
-            delivery_date = parse_date(rec["date"])
-            volume = rec["volume"]
-            distance = rec["distance"]
-            base_price = rec["basePrice"]
+        if not value.is_finite() or value < 0:
+            print("Error: must be a number of 0 or more, try again.")
+            continue
 
-            r = calculate_delivery(fuel_type, client, delivery_date,
-                                   volume, distance, base_price)
-
-            f.write(f"{shipment_id},{r['net']},{r['logistics']},"
-                    f"{r['total_tax']},{r['grand_total']}\n")
-
-    with open("output/errors.csv", "w", encoding="utf-8", newline="") as ef:
-        ef.write(NAME + "\n")
-        ef.write("ShipmentID,ErrorCode\n")
-        for shipment_id, code in errors:
-            ef.write(f"{shipment_id},{code}\n")
+        return value
 
 
 def validate(rec, seen_ids):
-
     rec_id = rec.get("id")
     if rec_id is not None:
         if rec_id in seen_ids:
@@ -93,7 +77,7 @@ def validate(rec, seen_ids):
 
     volume, distance, base_price = rec["volume"], rec["distance"], rec["basePrice"]
     for value in (volume, distance, base_price):
-        if not isinstance(value, Decimal):      # text, bool, list, etc.
+        if not isinstance(value, Decimal):
             return "INVALID_VALUE"
     if volume <= 0 or distance < 0 or base_price < 0:
         return "INVALID_VALUE"
@@ -101,4 +85,67 @@ def validate(rec, seen_ids):
     return None
 
 
-main()
+def split_records(shipments):
+    seen_ids = set()
+    records = []
+    errors = []
+    for rec in shipments:
+        code = validate(rec, seen_ids)
+        if code:
+            errors.append((rec.get("id") or "", code))
+            continue
+        records.append({
+            "id": rec["id"],
+            "fuel_type": rec["type"].strip().upper(),
+            "client": rec["client"].strip().upper(),
+            "date": parse_date(rec["date"]),
+            "volume": rec["volume"],
+            "distance": rec["distance"],
+            "base_price": rec["basePrice"],
+        })
+    return records, errors
+
+
+def write_errors(errors):
+    with open("output/errors.csv", "w", encoding="utf-8", newline="") as f:
+        f.write(NAME + "\n")
+        f.write("ShipmentID,ErrorCode\n")
+        for shipment_id, code in errors:
+            f.write(f"{shipment_id},{code}\n")
+
+
+def write_prices(path, records, vat_override=None, gasoline_excise_override=None):
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        f.write(NAME + "\n")
+        f.write("ShipmentID,NetFuelPrice,LogisticsCost,TotalTax,GrandTotal\n")
+        for rec in records:
+            r = calculate_delivery(rec["fuel_type"], rec["client"], rec["date"],
+                                   rec["volume"], rec["distance"], rec["base_price"],
+                                   vat_override=vat_override,
+                                   gasoline_excise_override=gasoline_excise_override)
+            f.write(f"{rec['id']},{r['net']},{r['logistics']},"
+                    f"{r['total_tax']},{r['grand_total']}\n")
+
+
+def main():
+    shipments = load_shipments()
+    os.makedirs("output", exist_ok=True)
+
+    records, errors = split_records(shipments)
+    write_errors(errors)
+    write_prices("output/task1.csv", records)
+
+    vat_percent = ask_number("Enter custom VAT rate for Private clients (%): ")
+    if vat_percent is None:
+        return
+    excise = ask_number("Enter custom Excise rate for Gasoline: ")
+    if excise is None:
+        return
+
+    write_prices("output/task2.csv", records,
+                 vat_override=vat_percent / 100,
+                 gasoline_excise_override=excise)
+
+
+if __name__ == "__main__":
+    main()
