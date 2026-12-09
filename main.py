@@ -7,7 +7,7 @@ from decimal import Decimal, InvalidOperation
 from config import CLIENT_TYPES, EXCISE_PER_LITRE
 from pricing import calculate_delivery
 
-NAME = "Firstname_Lastname"  # TODO: your real name
+NAME = "Danielius_Pavlovičius"
 REQUIRED_FIELDS = ("id", "type", "client", "date", "volume", "distance", "basePrice")
 
 
@@ -54,7 +54,12 @@ def ask_number(prompt):
 
 
 def validate(rec, seen_ids):
+    if not isinstance(rec, dict):
+        return "MISSING_FIELD"
+
     rec_id = rec.get("id")
+    if rec_id is not None and not isinstance(rec_id, str):
+        return "MISSING_FIELD"
     if rec_id is not None:
         if rec_id in seen_ids:
             return "DUPLICATE_ID"
@@ -92,7 +97,8 @@ def split_records(shipments):
     for rec in shipments:
         code = validate(rec, seen_ids)
         if code:
-            errors.append((rec.get("id") or "", code))
+            rec_id = rec.get("id") if isinstance(rec, dict) else None
+            errors.append((rec_id if isinstance(rec_id, str) else "", code))
             continue
         records.append({
             "id": rec["id"],
